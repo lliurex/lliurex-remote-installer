@@ -43,7 +43,7 @@ class LliureXRemoteInstaller:
 	UPDATE='update'
 	SHARE_DIRECTORY='/var/www/llx-remote'
 	MIRROR_DIRECTORY='/net/mirror/llx25'
-	NET_MIRROR_DIRECTORY='http://lliurex.net/noble'
+	NET_MIRROR_DIRECTORY='http://lliurex.gva.es/noble'
 	TIMESTAMP_DIRECTORY='/pool/main/l/lliurex-version-timestamp/'
 	LOG_FILE='/var/log/lliurex-remote-installer.log'
 	
@@ -184,7 +184,7 @@ class LliureXRemoteInstaller:
 					elif x in ["Mirror"]:
 						ppa_mirror=True
 				if not ppa_lliurex:
-					self._debug ("No tiene lliurex.net")
+					self._debug ("No tiene lliurex.gva.es")
 					VALOR[self.APT].update({'LliureX':{'url':'lliurex', 'packages': []}})
 					#objects["VariablesManager"].set_variable(namevar,VALOR)
 					#c.set_variable(u,"VariablesManager",namevar,VALOR)
@@ -564,7 +564,7 @@ class LliureXRemoteInstaller:
 			list_apt_testing=[]
 			restore=False
 			ubuntu=["deb http://archive.ubuntu.com/ubuntu noble main restricted universe multiverse","deb http://archive.ubuntu.com/ubuntu noble-security main restricted universe multiverse","deb http://archive.ubuntu.com/ubuntu noble-updates main restricted universe multiverse"]
-			lliurex_net=["deb http://lliurex.net/noble noble main restricted universe multiverse","deb http://lliurex.net/noble noble-security main restricted universe multiverse","deb http://lliurex.net/noble noble-updates main restricted universe multiverse"]
+			lliurex_net=["deb http://lliurex.gva.es/noble noble main restricted universe multiverse","deb http://lliurex.gva.es/noble noble-security main restricted universe multiverse","deb http://lliurex.gva.es/noble noble-updates main restricted universe multiverse"]
 			lliurex_mirror=["deb http://mirror/llx23 noble main restricted universe multiverse","deb http://mirror/llx23 noble-security main restricted universe multiverse","deb http://mirror/llx23 noble-updates main restricted universe multiverse"]
 			
 			self._debug ("[LLXRemoteInstaller](test_apt_list) dict_var[self.APT]: %s"%dict_var[self.APT])
