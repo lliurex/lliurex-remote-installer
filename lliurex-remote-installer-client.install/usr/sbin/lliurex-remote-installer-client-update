@@ -1,96 +1,100 @@
 #!/usr/bin/env python3
 
-import xmlrpc.client
-import ssl
-import n4d.client
-import imp
+import importlib.util
+import sys
 import syslog
 import time
-import sys
+
+import n4d.client
 
 
-DEBUG=True
+DEBUG = True
+PLUGIN_PATH = "/usr/share/n4d/python-plugins/LliurexRemoteInstallerClient.py"
+
 
 def dprint(data):
-	
 	if DEBUG:
-		syslog.syslog("[LliureXRemoteInstallerClientUpdate] %s"%data)
-		
+		syslog.syslog("[LliureXRemoteInstallerClientUpdate] %s" % data)
+
 #def dprint
 
+
 def check_root():
-	
 	try:
-		f=open("/run/lliurex-remote-installer-client-update","w")
-		f.close()
+		with open("/run/lliurex-remote-installer-client-update", "w"):
+			pass
 		return True
-	except:
+	except OSError:
 		return False
-		
-#def check_root		
+
+#def check_root
+
+
+def load_source(name, path):
+	spec = importlib.util.spec_from_file_location(name, path)
+	module = importlib.util.module_from_spec(spec)
+	sys.modules[name] = module
+	spec.loader.exec_module(module)
+	return module
+
+#def load_source
 
 
 class LliurexRemoteSystemd:
-	
-	def __init__(self):
-		
-		RIC=imp.load_source("LliureXRemoteInstallerClient","/usr/share/n4d/python-plugins/LliurexRemoteInstallerClient.py")
-		self.lri=RIC.LliureXRemoteInstallerClient()
-		
-	#def init
-	
-	def run(self):
-		
-		#c=xmlrpclib.ServerProxy("https://localhost:9779")
-		# wait until n4d local is active
-		c=n4d.client.Client("https://localhost:9779")
-		ok=False
-		
-		for i in range(0,10):
-			try:
-				c.get_methods()
-				ok=True
-				break
-			except:
-				time.sleep(2)
 
+	def __init__(self):
+		RIC = load_source("LliureXRemoteInstallerClient", PLUGIN_PATH)
+		self.lri = RIC.LliureXRemoteInstallerClient()
+
+	#def __init__
+
+	def wait_n4d(self, url):
+		# Espera hasta que n4d responda (10 intentos)
+		client = n4d.client.Client(url)
+		for i in range(10):
+			try:
+				client.get_methods()
+				return True
+			except Exception as e:
+				dprint("Waiting for %s: %s" % (url, e))
+				time.sleep(2)
+		return False
+
+	#def wait_n4d
+
+	def run(self):
+		# wait until n4d local is active
+		self.wait_n4d("https://localhost:9779")
 
 		# wait until n4d server connection is active
-		c=n4d.client.Client("https://server:9779")
-		ok=False
-		
-		for i in range(0,10):
-			try:
-				c.get_methods()
-				ok=True
-				break
-			except:
-				time.sleep(2)
-	
-		if not ok:
+		if not self.wait_n4d("https://server:9779"):
+			dprint("Server is not available")
 			return
-	
+
 		try:
-			dprint("Init LRIC")
-			self.lri.test_system()
+			dprint("Init test_system")
+			result = self.lri.test_system()
+			dprint("Result: %s" % result)
 		except Exception as e:
-			dprint("Error: [%s]"%e)
+			dprint("Error: [%s]" % e)
 
 	#def run
-	
-#class LRS
+
+#class LliurexRemoteSystemd
 
 
-if __name__=="__main__":
+if __name__ == "__main__":
 
-	if check_root:
-		try:
-			dprint("Init LRIC")
-			lrs=LliurexRemoteSystemd()
-			lrs.run()
-		except Exception as e:
-			dprint("Something went wrong:\n\t%s"%e)
-			
-	else:
+	if not check_root():
 		print("[!] You need root privileges to run this program [!]")
+		sys.exit(1)
+
+	try:
+		dprint("Init LRIC")
+		lrs = LliurexRemoteSystemd()
+		lrs.run()
+	except Exception as e:
+		dprint("Something went wrong:\n\t%s" % e)
+		print("Something went wrong: %s" % e, file=sys.stderr)
+		sys.exit(1)
 		

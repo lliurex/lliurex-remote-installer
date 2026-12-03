@@ -13,9 +13,59 @@ import requests
 import n4d.server.core as n4dcore
 import n4d.responses
 import urllib3
+import glob
 
 
 
+
+
+def leer_repos(apt_dir="/etc/apt"):
+	"""Devuelve {(uri, suite): {"componentes": set, "clave": str}} de las entradas 'deb' activas."""
+	repos = {}
+
+	def anotar(uri, suite, comps, clave):
+		r = repos.setdefault((uri.rstrip("/"), suite), {"componentes": set(), "clave": ""})
+		r["componentes"].update(comps)
+		r["clave"] = r["clave"] or clave
+
+	# Formato clásico (.list)
+	for f in [f"{apt_dir}/sources.list"] + glob.glob(f"{apt_dir}/sources.list.d/*.list"):
+		if not os.path.exists(f):
+			continue
+		with open(f) as fh:
+			for linea in fh:
+				partes = linea.split("#")[0].split()
+				if not partes or partes[0] != "deb":
+					continue
+				resto, clave = partes[1:], ""
+				if resto and resto[0].startswith("["):
+					fin = next(i for i, p in enumerate(resto) if p.endswith("]"))
+					for op in " ".join(resto[:fin + 1]).strip("[]").split():
+						if op.startswith("signed-by="):
+							clave = op.split("=", 1)[1]
+					resto = resto[fin + 1:]
+				if len(resto) >= 2:
+					anotar(resto[0], resto[1], resto[2:], clave)
+
+	# Formato deb822 (.sources)
+	for f in glob.glob(f"{apt_dir}/sources.list.d/*.sources"):
+		with open(f) as fh:
+			texto = "".join(l for l in fh if not l.startswith("#"))
+		for bloque in texto.split("\n\n"):
+			campos, ultimo = {}, None
+			for linea in bloque.splitlines():
+				if linea[:1] in (" ", "\t") and ultimo:
+					campos[ultimo] += " " + linea.strip()
+				elif ":" in linea:
+					k, v = linea.split(":", 1)
+					ultimo = k.lower()
+					campos[ultimo] = v.strip()
+			if campos.get("enabled", "yes").lower() == "no" or "deb" not in campos.get("types", "").split():
+				continue
+			for uri in campos.get("uris", "").split():
+				for suite in campos.get("suites", "").split():
+					anotar(uri, suite, campos.get("components", "").split(), campos.get("signed-by", ""))
+	return repos
 
 
 class LliureXRemoteInstaller:
@@ -42,7 +92,7 @@ class LliureXRemoteInstaller:
 	URL='url'
 	UPDATE='update'
 	SHARE_DIRECTORY='/var/www/llx-remote'
-	MIRROR_DIRECTORY='/net/mirror/llx25'
+	MIRROR_DIRECTORY='/net/mirror/llx23'
 	NET_MIRROR_DIRECTORY='http://lliurex.gva.es/noble'
 	TIMESTAMP_DIRECTORY='/pool/main/l/lliurex-version-timestamp/'
 	LOG_FILE='/var/log/lliurex-remote-installer.log'
@@ -374,7 +424,7 @@ class LliureXRemoteInstaller:
 		try:
 			update_version="Ninguna"
 			if Mirror:
-				update_version=subprocess.Popen(["LANGUAGE=en_EN; find /net/mirror/llx16/pool/main/l/lliurex-version-timestamp -name 'lliurex-version-timestamp*.deb' | tail -n 1 | cut -d_ -f2" ],shell=True,stdout=subprocess.PIPE,stderr=subprocess.PIPE).communicate()[0]
+				update_version=subprocess.Popen(["LANGUAGE=en_EN; find /net/mirror/llx23/pool/main/l/lliurex-version-timestamp -name 'lliurex-version-timestamp*.deb' | tail -n 1 | cut -d_ -f2" ],shell=True,stdout=subprocess.PIPE,stderr=subprocess.PIPE).communicate()[0]
 			else:
 				pass
 			
@@ -393,35 +443,59 @@ class LliureXRemoteInstaller:
 	
 	
 	
+	def asegurar_repos(self,deseados):
+		# Anyade a file_sources solo lo que falte en el sistema
+		actuales=leer_repos()
+		for uri,suite,comps,clave in deseados:
+			existente=actuales.get((uri.rstrip("/"),suite))
+			faltan=comps.split()
+			if existente:
+				faltan=[c for c in faltan if c not in existente["componentes"]]
+				clave=existente["clave"]
+			if faltan:
+				opcion="[signed-by=%s] "%clave if clave else ""
+				self.repo_add("deb %s%s %s %s"%(opcion,uri,suite," ".join(faltan)))
+
+	#def_asegurar_repos
+
+
 	def app_repo_exist (self,app=None):
 		try:
-			#exist=os.system("LANGUAGE=en_EN; apt-cache policy %s | grep -i candidate" %app)
-			#os.system('apt policy %s'%app)
-			#os.system('apt-cache policy %s | grep -i candidate'%app)
-			exist=subprocess.Popen(["LANG=C apt-cache policy %s | grep -i candidate" %app],shell=True,stdout=subprocess.PIPE,stderr=subprocess.PIPE).communicate()[0]
-
-			exist=exist.decode('utf-8')
-			self._debug ("[LLXRemoteInstaller] (app_repo_exist) APP candidate in your repo is: %s"%exist)
-			if exist in [None,"None","none",""]:
-				COMMENT="[LLXRemoteInstaller] (app_repo_exist) APP: %s doesn't exist in your repository, you can't add it to install list" %app
-				self._debug ("%s" %COMMENT)
-				#return [False,str(COMMENT)]
-				return n4d.responses.build_successful_call_response([False,str(COMMENT)])
+			env=dict(os.environ,LC_ALL="C")
+			policy=subprocess.run(["apt-cache","policy","--",app],capture_output=True,text=True,env=env)
+			if policy.returncode!=0:
+				raise RuntimeError(policy.stderr.strip())
+			candidates=[l.split(":",1)[1].strip() for l in policy.stdout.splitlines() if l.strip().startswith("Candidate:")]
+			self._debug ("[LLXRemoteInstaller] (app_repo_exist) APP candidate in your repo is: %s"%candidates)
+			motivo=""
+			if not candidates or candidates[0]=="(none)":
+				motivo="doesn't exist in your repository"
 			else:
-				COMMENT="[LLXRemoteInstaller] (app_repo_exist) APP: %s is avaiable from your repo, it has been added to your install list" %app
+				# Simula la instalacion (-s no instala nada) para comprobar las dependencias
+				sim=subprocess.run(["apt-get","install","-s","-y","--",app],capture_output=True,text=True,env=env)
+				eliminados=[l.split()[1] for l in sim.stdout.splitlines() if l.startswith("Remv ")]
+				if sim.returncode!=0:
+					self._debug ("[LLXRemoteInstaller] (app_repo_exist) %s\n%s"%(sim.stdout,sim.stderr))
+					motivo="has dependencies that can't be resolved"
+				elif eliminados:
+					motivo="would remove these packages: %s"%", ".join(eliminados)
+
+			if motivo:
+				COMMENT="[LLXRemoteInstaller] (app_repo_exist) APP: %s %s, you can't add it to install list" %(app,motivo)
 				self._debug ("%s" %COMMENT)
-				#return [True,str(COMMENT)]
-				return n4d.responses.build_successful_call_response([True,str(COMMENT)])
-				
+				return n4d.responses.build_successful_call_response([False,str(COMMENT)])
+			COMMENT="[LLXRemoteInstaller] (app_repo_exist) APP: %s is avaiable from your repo, it has been added to your install list" %app
+			self._debug ("%s" %COMMENT)
+			return n4d.responses.build_successful_call_response([True,str(COMMENT)])
+
 		except Exception as e:
 			self._debug ("[LLXRemoteInstaller] (app_repo_exist) %s" %(str(e)))
-			#return [False,str(e)]
 			return n4d.responses.build_successful_call_response([False,str(e)])
-		
+
 	#def_app_repo_exist
-	
-	
-	
+
+
+
 	def app_deb_exist (self,app=None, url=None):
 		try:
 			url_all=str(url)+str(app)
@@ -541,7 +615,7 @@ class LliureXRemoteInstaller:
 			self._debug ("%s" %COMMENT)
 			#proc = subprocess.Popen('apt-get update', shell=True, stdin=None, stdout=open("/dev/null", "w"), stderr=None, executable="/bin/bash")
 			#proc.wait()
-			os.system('apt-get update')
+			subprocess.run(['apt-get','update'],check=True)
 			COMMENT="[LLXRemoteInstaller](repo_restore) Se han actualizado los indices"
 			self._debug ("%s" %COMMENT)
 			#return [True,str(COMMENT)]
@@ -563,10 +637,17 @@ class LliureXRemoteInstaller:
 			list_apt_ok=[]
 			list_apt_testing=[]
 			restore=False
-			ubuntu=["deb http://archive.ubuntu.com/ubuntu noble main restricted universe multiverse","deb http://archive.ubuntu.com/ubuntu noble-security main restricted universe multiverse","deb http://archive.ubuntu.com/ubuntu noble-updates main restricted universe multiverse"]
-			lliurex_net=["deb http://lliurex.gva.es/noble noble main restricted universe multiverse","deb http://lliurex.gva.es/noble noble-security main restricted universe multiverse","deb http://lliurex.gva.es/noble noble-updates main restricted universe multiverse"]
-			lliurex_mirror=["deb http://mirror/llx23 noble main restricted universe multiverse","deb http://mirror/llx23 noble-security main restricted universe multiverse","deb http://mirror/llx23 noble-updates main restricted universe multiverse"]
-			
+			comps="main restricted universe multiverse"
+			suites=["noble","noble-security","noble-updates"]
+			ubuntu_key="/etc/apt/trusted.gpg.d/ubuntu-keyring-2018-archive.gpg"
+			lliurex_key="/usr/share/keyrings/lliurex-archive-keyring.gpg"
+			ubuntu=[("http://archive.ubuntu.com/ubuntu",s,comps,ubuntu_key) for s in suites]
+			lliurex_net=[("http://lliurex.gva.es/noble",s,comps,lliurex_key) for s in suites]
+			lliurex_mirror=[("http://mirror/llx23",s,comps,"") for s in suites]
+			# Borra restos de una ejecucion anterior antes de comprobar que hay
+			if os.path.exists(self.file_sources):
+				os.remove(self.file_sources)
+
 			self._debug ("[LLXRemoteInstaller](test_apt_list) dict_var[self.APT]: %s"%dict_var[self.APT])
 			for x in dict_var[self.APT]:
 				self._debug ("[LLXRemoteInstaller](test_apt_list) Comprobando el PPA: %s"%x)
@@ -574,19 +655,17 @@ class LliureXRemoteInstaller:
 				url=dict_var[self.APT][x][self.URL]
 				list_apt_testing=dict_var[self.APT][x][self.LIST]
 				if url not in ["",None] and list_apt_testing not in ["",[],None]:
-					for line in ubuntu:
-						self.repo_add(line)
+					restore=True
+					self.asegurar_repos(ubuntu)
 					if x in ["LliureX"]:
-						for line in lliurex_net:
-							self.repo_add(line)
+						self.asegurar_repos(lliurex_net)
 						COMMENT="[LLXRemoteInstaller](test_apt_list) Repo LliureX esta ADDED"
 						self._debug (COMMENT)
 						list_apt=list_apt+list_apt_testing
 						restore=True
 						self._debug ("[LLXRemoteInstaller](test_apt_list) Anyadimos las APT del repo LliureX, nueva lista: %s"%(list_apt))
 					elif x in ["Mirror"]:
-						for line in lliurex_mirror:
-							self.repo_add(line)
+						self.asegurar_repos(lliurex_mirror)
 						COMMENT="[LLXRemoteInstaller](test_apt_list) Repo Mirror esta ADDED"
 						self._debug (COMMENT)
 						list_apt=list_apt+list_apt_testing
@@ -870,6 +949,3 @@ class LliureXRemoteInstaller:
 			#return [False,"[LLXRemoteInstaller] (epi_deb) %s" %(str(e))]
 			return n4d.responses.build_successful_call_response([False,str(e)])
 	#epi_deb
-
-	
-	
