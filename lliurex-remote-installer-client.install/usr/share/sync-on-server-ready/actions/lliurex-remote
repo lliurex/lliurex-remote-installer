@@ -1,95 +1,164 @@
 #!/usr/bin/env python3
 
-import xmlrpc.client
-import ssl
-import n4d.client
-import imp
+import fcntl
+import importlib.util
+import os
+import sys
 import syslog
 import time
-import sys
+
+import n4d.client
 
 
-DEBUG=True
+DEBUG = True
+
+PLUGIN_PATH = "/usr/share/n4d/python-plugins/LliurexRemoteInstallerClient.py"
+LOCK_FILE = "/run/lliurex-remote-installer-client-update.lock"
+# /run es un tmpfs que se vacía en cada arranque, así que esta marca
+# solo dura hasta el siguiente reinicio del equipo.
+DONE_FILE = "/run/lliurex-remote-installer-client-update.done"
+
+LOCAL_N4D = "https://localhost:9779"
+SERVER_N4D = "https://server:9779"
+RETRIES = 10
+RETRY_DELAY = 2
+
 
 def dprint(data):
-	
+
 	if DEBUG:
-		syslog.syslog("[LliureXRemoteInstallerClientUpdate] %s"%data)
-		
+		syslog.syslog("[LliureXRemoteInstallerClientUpdate] %s" % data)
+
 #def dprint
 
+
 def check_root():
-	
+
+	return os.geteuid() == 0
+
+#def check_root
+
+
+def acquire_lock():
+
+	# Devuelve el descriptor del lock si somos la única instancia, o None si
+	# ya hay otra en marcha. El lock lo libera el kernel cuando el proceso
+	# termina (aunque muera de forma inesperada), así que nunca se queda
+	# un lock "huérfano" que impida futuras ejecuciones.
+	fd = open(LOCK_FILE, "w")
 	try:
-		f=open("/run/lliurex-remote-installer-client-update","w")
-		f.close()
-		return True
-	except:
-		return False
-		
-#def check_root		
+		fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
+	except BlockingIOError:
+		fd.close()
+		return None
+
+	fd.write(str(os.getpid()))
+	fd.flush()
+	return fd
+
+#def acquire_lock
+
+
+def already_done():
+
+	return os.path.exists(DONE_FILE)
+
+#def already_done
+
+
+def mark_done():
+
+	try:
+		with open(DONE_FILE, "w") as f:
+			f.write(time.strftime("%Y-%m-%d %H:%M:%S"))
+	except Exception as e:
+		dprint("No se pudo crear la marca %s: [%s]" % (DONE_FILE, e))
+
+#def mark_done
+
+
+def load_plugin_class():
+
+	spec = importlib.util.spec_from_file_location("LliureXRemoteInstallerClient", PLUGIN_PATH)
+	module = importlib.util.module_from_spec(spec)
+	spec.loader.exec_module(module)
+	return module.LliureXRemoteInstallerClient
+
+#def load_plugin_class
+
+
+def wait_for_n4d(url):
+
+	c = n4d.client.Client(url)
+
+	for i in range(RETRIES):
+		try:
+			c.get_methods()
+			return True
+		except Exception:
+			time.sleep(RETRY_DELAY)
+
+	return False
+
+#def wait_for_n4d
 
 
 class LliurexRemoteSystemd:
-	
+
 	def __init__(self):
-		
-		RIC=imp.load_source("LliureXRemoteInstallerClient","/usr/share/n4d/python-plugins/LliurexRemoteInstallerClient.py")
-		self.lri=RIC.LliureXRemoteInstallerClient()
-		
+
+		self.lri = load_plugin_class()()
+
 	#def init
-	
+
 	def run(self):
-		
-		#c=xmlrpclib.ServerProxy("https://localhost:9779")
-		# wait until n4d local is active
-		c=n4d.client.Client("https://localhost:9779")
-		ok=False
-		
-		for i in range(0,10):
-			try:
-				c.get_methods()
-				ok=True
-				break
-			except:
-				time.sleep(2)
 
-
-		# wait until n4d server connection is active
-		c=n4d.client.Client("https://server:9779")
-		ok=False
-		
-		for i in range(0,10):
-			try:
-				c.get_methods()
-				ok=True
-				break
-			except:
-				time.sleep(2)
-	
-		if not ok:
+		if not wait_for_n4d(LOCAL_N4D):
+			dprint("n4d local no responde en %s, abortando" % LOCAL_N4D)
 			return
-	
+
+		if not wait_for_n4d(SERVER_N4D):
+			dprint("n4d del servidor no responde en %s, abortando" % SERVER_N4D)
+			return
+
 		try:
-			dprint("Init LRIC")
+			dprint("Lanzando test_system()")
 			self.lri.test_system()
+			dprint("test_system() terminado")
 		except Exception as e:
-			dprint("Error: [%s]"%e)
+			dprint("Error en test_system(): [%s]" % e)
+			return
+
+		# Solo se marca como hecho si test_system() ha terminado bien; si
+		# falló o el servidor no respondía, se podrá reintentar.
+		mark_done()
 
 	#def run
-	
-#class LRS
+
+#class LliurexRemoteSystemd
 
 
-if __name__=="__main__":
+if __name__ == "__main__":
 
-	if check_root:
-		try:
-			dprint("Init LRIC")
-			lrs=LliurexRemoteSystemd()
-			lrs.run()
-		except Exception as e:
-			dprint("Something went wrong:\n\t%s"%e)
-			
-	else:
+	if not check_root():
 		print("[!] You need root privileges to run this program [!]")
+		sys.exit(1)
+
+	lock = acquire_lock()
+	if lock is None:
+		dprint("Ya hay una instancia en ejecución, saliendo")
+		sys.exit(0)
+
+	# Se comprueba después de coger el lock para que dos ejecuciones casi
+	# simultáneas no pasen las dos esta comprobación a la vez.
+	if already_done():
+		dprint("Ya se ejecutó en este arranque (%s existe), saliendo" % DONE_FILE)
+		sys.exit(0)
+
+	try:
+		dprint("Init LRIC")
+		lrs = LliurexRemoteSystemd()
+		lrs.run()
+	except Exception as e:
+		dprint("Something went wrong:\n\t%s" % e)
+		sys.exit(1)
