@@ -1,3 +1,9 @@
+lliurex-remote-installer (0.5.25.11) noble; urgency=medium
+
+  * New script to only execute one time in reboot 
+
+ -- Daniel Duran <daduve@gmail.com>  Thu, 10 Dec 2026 11:54:30 +0100
+
 lliurex-remote-installer (0.5.25.10) noble; urgency=medium
 
   * Adding support to SERVER with GPG keys and cancel APT Packages with not solved dependences
