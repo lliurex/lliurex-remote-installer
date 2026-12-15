@@ -28,7 +28,7 @@ def leer_repos(apt_dir="/etc/apt"):
 		r["componentes"].update(comps)
 		r["clave"] = r["clave"] or clave
 
-	# Formato cl·sico (.list)
+	# Formato cl√°sico (.list)
 	for f in [f"{apt_dir}/sources.list"] + glob.glob(f"{apt_dir}/sources.list.d/*.list"):
 		if not os.path.exists(f):
 			continue
@@ -71,7 +71,7 @@ def leer_repos(apt_dir="/etc/apt"):
 class LliureXRemoteInstaller:
 	urllib3.disable_warnings()
 	N4D_VAR="LLX_REMOTE_INSTALLER"
-	initial_dict={'deb': {'url': 'https://server:9779/llx-remote/', 'packages': []}, 'epi': {'packages': {}}, 'sh': {'url': 'https://server:9779/llx-remote/', 'packages': []}, 'apt': {'Mirror':{'url':'mirror', 'packages': []},'LliureX':{'url':'lliurex', 'packages': []}},'update':{'activate':'False', 'url':'Mirror', 'version':'0','datetime':'0'}}
+	initial_dict={'deb': {'url': 'https://server:9779/llx-remote/', 'packages': []}, 'epi': {'packages': {}}, 'sh': {'url': 'https://server:9779/llx-remote/', 'packages': []}, 'apt': {'Mirror':{'url':'mirror', 'packages': []},'LliureX':{'url':'lliurex', 'packages': []}},'update':{'activate':'False', 'url':'Mirror', 'version':'0','datetime':'0'},'home-eraser':{'datetime':'0','groups':[]}}
 	
 	MIRROR_VERSION_ERROR=-20
 
@@ -91,6 +91,7 @@ class LliureXRemoteInstaller:
 	LIST='packages'
 	URL='url'
 	UPDATE='update'
+	HOME_ERASER='home-eraser'
 	SHARE_DIRECTORY='/var/www/llx-remote'
 	MIRROR_DIRECTORY='/net/mirror/llx23'
 	NET_MIRROR_DIRECTORY='http://lliurex.gva.es/noble'
@@ -238,13 +239,13 @@ class LliureXRemoteInstaller:
 					VALOR[self.APT].update({'LliureX':{'url':'lliurex', 'packages': []}})
 					#objects["VariablesManager"].set_variable(namevar,VALOR)
 					#c.set_variable(u,"VariablesManager",namevar,VALOR)
-					self.core.set_variable(namevar,self.initial_dict)
+					self.core.set_variable(namevar,VALOR)
 				if not ppa_mirror:
 					self._debug ("No tiene mirror")
 					VALOR[self.APT].update({'Mirror':{'url':'mirror', 'packages': []}})
 					#objects["VariablesManager"].set_variable(namevar,VALOR)
 					#c.set_variable(u,"VariablesManager",namevar,VALOR)
-					self.core.set_variable(namevar,self.initial_dict)
+					self.core.set_variable(namevar,VALOR)
 				try:
 					exists=VALOR[self.UPDATE]
 				except Exception as e:
@@ -256,7 +257,16 @@ class LliureXRemoteInstaller:
 					VALOR[self.UPDATE]['datetime']='0'
 					#objects["VariablesManager"].set_variable(namevar,VALOR)
 					#c.set_variable(u,"VariablesManager",namevar,VALOR)
-					self.core.set_variable(namevar,self.initial_dict)
+					self.core.set_variable(namevar,VALOR)
+				#Se anyade home-eraser si falta. Se guarda VALOR, no initial_dict, para conservar las listas publicadas
+				home_eraser=VALOR.get(self.HOME_ERASER)
+				if not isinstance(home_eraser,dict) or 'datetime' not in home_eraser or 'groups' not in home_eraser:
+					self._debug ("[LLXRemoteInstaller] (test_var) Creating new values to variable[home-eraser].......")
+					new_home_eraser={'datetime':'0','groups':[]}
+					if isinstance(home_eraser,dict):
+						new_home_eraser.update(home_eraser)
+					VALOR[self.HOME_ERASER]=new_home_eraser
+					self.core.set_variable(namevar,VALOR)
 				COMMENT=("[LLXRemoteInstaller] (test_var) %s Variable exists in your system, it hasn't been created again" %namevar)
 				self._debug ("%s" %COMMENT)
 				#return [True,str(COMMENT)]

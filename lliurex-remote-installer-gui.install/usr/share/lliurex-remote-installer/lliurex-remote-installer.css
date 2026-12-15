@@ -22,12 +22,17 @@
 
 	}
 
+	#OPTION_CHECK label {
+		font: 12pt Roboto Light;
+	}
+
 	#ERROR_LABEL {
 		font: 12pt Roboto Light;
 		color: rgba(250,10,10,0.8);
 	}
 
 	#OPTION_BUTTON {
+		background-image: none;
 		
 		border: 0px;
 		background-color: #ffffff;
@@ -40,6 +45,7 @@
 	}
 
 	#OPTION_BUTTON:hover {
+		background-image: none;
 		border: 10px;
 		background-color: #ff9400	;
 		box-shadow: -0.5px 4px 4px #cecece;
@@ -47,15 +53,19 @@
 	
 	
 	#SELECTED_OPTION_BUTTON {
+		background-image: none;
 		border: 0px;
 		background-color: #ff6600;
 	}
 
 	#SELECTED_OPTION_BUTTON label {
-		color: rgba(255,255,255,0.8);
+		color: #1a1a1a;
+		font-weight: bold;
+		text-shadow: none;
 	}	
 
 	#SELECTED_OPTION_BUTTON:hover {
+		background-image: none;
 		border: 0px;
 		background-color: #ff9400;
 		box-shadow: -0.5px 2px 4px #9d9d9d;
