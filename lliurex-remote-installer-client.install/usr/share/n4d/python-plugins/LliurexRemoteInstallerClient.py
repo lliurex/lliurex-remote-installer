@@ -1,5 +1,9 @@
 import subprocess
 import os
+import grp
+import json
+import pwd
+import shutil
 
 import apt
 import apt.debfile
@@ -87,6 +91,16 @@ class LliureXRemoteInstallerClient:
 	URL='url'
 	UPDATE='update'
 	EPI='epi'
+	HOME_ERASER='home-eraser'
+	
+	#HOME-ERASER values
+	HOME_DIR="/home"
+	HOME_ERASER_DATE="%d-%m-%Y %H:%M"
+	N4D_VARIABLES_DIR="/var/lib/n4d/variables"
+	#Rangos de UID de LliureX (los mismos que usa el paquete home-eraser)
+	HOME_ERASER_UIDS={'students':(20000,50000),'teachers':(5000,10000),'admins':(1042,5000)}
+	#Por debajo de este UID estan root, el sistema y los usuarios locales: nunca se borran
+	HOME_ERASER_MIN_UID=1042
 	
 	#Claves de los repositorios conocidos
 	REPO_KEYS={"archive.ubuntu.com":"/etc/apt/trusted.gpg.d/ubuntu-keyring-2018-archive.gpg","lliurex.gva.es":"/usr/share/keyrings/lliurex-archive-keyring.gpg"}
@@ -1107,6 +1121,139 @@ class LliureXRemoteInstallerClient:
 		return n4d.responses.build_successful_call_response(return_n4d)
 	#def apt_test
 
+	def _home_eraser_date(self,info):
+		#Devuelve la fecha de un campo home-eraser, o None si no hay ninguna valida
+		try:
+			return datetime.datetime.strptime(info['datetime'],self.HOME_ERASER_DATE)
+		except Exception:
+			return None
+	#def _home_eraser_date
+
+	def _home_eraser_last_action(self,dict_orig):
+		#Fecha del ultimo borrado hecho en este cliente, o None si no hay ninguno.
+		#Se mira tambien el fichero de la variable: el servicio de arranque la escribe desde
+		#otro proceso y el demonio n4d puede tener en memoria un valor anterior.
+		last_date=self._home_eraser_date(dict_orig.get(self.HOME_ERASER))
+		try:
+			with open(os.path.join(self.N4D_VARIABLES_DIR,self.N4D_INSTALLED)) as f:
+				stored=json.load(f)[self.N4D_INSTALLED]['value'].get(self.HOME_ERASER)
+			stored_date=self._home_eraser_date(stored)
+			if stored_date and (not last_date or stored_date > last_date):
+				dict_orig[self.HOME_ERASER]=stored
+				last_date=stored_date
+		except Exception as e:
+			self._debug("[LLXRemoteInstallerClient](home_eraser) Variable file not readable: %s"%e)
+		return last_date
+	#def _home_eraser_last_action
+
+	def _home_eraser_groups(self,uid):
+		#Grupos (students, teachers, admins) a los que pertenece el usuario
+		if uid < self.HOME_ERASER_MIN_UID:
+			return []
+		try:
+			user=pwd.getpwuid(uid)
+			names=set()
+			for gid in os.getgrouplist(user.pw_name,user.pw_gid):
+				try:
+					names.add(grp.getgrgid(gid).gr_name)
+				except KeyError:
+					pass
+			groups=[group for group in self.HOME_ERASER_UIDS if group in names]
+			if groups:
+				return groups
+		except KeyError:
+			#El usuario ya no existe o no se puede consultar
+			pass
+		#Si no se pueden saber sus grupos se usa el rango de UID
+		return [group for group,(first,last) in self.HOME_ERASER_UIDS.items() if first <= uid < last]
+	#def _home_eraser_groups
+
+	def _home_eraser_list(self,groups):
+		#Lista de [ruta,uid] de los homes de los usuarios de esos grupos
+		homes=[]
+		for name in sorted(os.listdir(self.HOME_DIR)):
+			path=os.path.join(self.HOME_DIR,name)
+			if os.path.islink(path) or not os.path.isdir(path):
+				continue
+			uid=os.stat(path).st_uid
+			if set(self._home_eraser_groups(uid)).intersection(groups):
+				homes.append([path,uid])
+		return homes
+	#def _home_eraser_list
+
+	def _home_eraser_in_use(self,path,uid):
+		#Motivo por el que no se puede borrar el home ahora, o None.
+		#Con carpetas del servidor montadas dentro, el borrado llegaria hasta el servidor.
+		run_path=os.path.join("/run",os.path.basename(path))
+		bases=(path,os.path.realpath(path),os.path.join(run_path,"home"),os.path.join(run_path,"share"))
+		with open("/proc/self/mountinfo") as f:
+			for line in f:
+				mount=line.split()[4].encode().decode('unicode_escape').encode('latin-1').decode('utf-8','surrogateescape')
+				for base in bases:
+					if mount == base or mount.startswith(base+"/"):
+						return "%s is mounted"%mount
+		for pid in os.listdir("/proc"):
+			if pid.isdigit():
+				try:
+					if os.stat(os.path.join("/proc",pid)).st_uid == uid:
+						return "user %s has running processes"%uid
+				except OSError:
+					#El proceso ha terminado
+					pass
+		return None
+	#def _home_eraser_in_use
+
+	def home_eraser_test(self,appDict,dict_orig):
+		#Borra los homes de los grupos pedidos en el servidor si la peticion es posterior al
+		#ultimo borrado hecho en este cliente, y lo apunta en la variable local.
+		self._debug("home_eraser_test")
+		tag="[LLXRemoteInstallerClient](home_eraser_test) "
+		request=appDict.get(self.HOME_ERASER)
+		request_date=self._home_eraser_date(request)
+		if not request_date:
+			self._debug(tag+"There isn't any home erase scheduled in server")
+			return n4d.responses.build_successful_call_response([False,[]])
+		groups=[group for group in self.HOME_ERASER_UIDS if group in (request.get('groups') or [])]
+		if not groups:
+			self._debug(tag+"There aren't groups to erase")
+			return n4d.responses.build_successful_call_response([False,[]])
+		
+		last_date=self._home_eraser_last_action(dict_orig)
+		self._debug(tag+"Server request: %s %s - Last action in this client: %s"%(request_date,groups,last_date))
+		if last_date and request_date <= last_date:
+			self._debug(tag+"This request is already done, do nothing")
+			return n4d.responses.build_successful_call_response([False,[]])
+		
+		homes=self._home_eraser_list(groups)
+		self._debug(tag+"Homes to erase: %s"%homes)
+		#Si algun home esta en uso no se borra ninguno ni se apunta nada: se reintenta en el proximo arranque.
+		#Hacerlo a medias obligaria a repetir el borrado sobre homes que ya se han vuelto a usar.
+		for path,uid in homes:
+			reason=self._home_eraser_in_use(path,uid)
+			if reason:
+				self._debug(tag+"POSTPONED, nothing has been erased. %s: %s"%(path,reason))
+				return n4d.responses.build_successful_call_response([False,[]])
+		
+		erased=[]
+		for path,uid in homes:
+			#rmtree no sigue los enlaces simbolicos, solo los elimina
+			shutil.rmtree(path,onerror=lambda func,name,info: self._debug(tag+"ERROR deleting %s: %s"%(name,info[1])))
+			if os.path.lexists(path):
+				self._debug(tag+"ERROR: %s hasn't been completely erased"%path)
+			else:
+				erased.append(path)
+				self._debug(tag+"Erased: %s"%path)
+		
+		#Si el reloj del cliente va atrasado se guarda la fecha de la peticion, para no repetirla en cada arranque
+		action_date=max(datetime.datetime.now(),request_date).strftime(self.HOME_ERASER_DATE)
+		dict_orig[self.HOME_ERASER]={'datetime':action_date,'groups':groups}
+		#Se guarda ya, sin esperar al final de test_system: un fallo posterior haria repetir el borrado
+		if not self.update_var_dict(self.N4D_INSTALLED,dict_orig,"localhost")['return'][0]:
+			self._debug(tag+"ERROR: the action couldn't be saved in %s"%self.N4D_INSTALLED)
+		self._debug(tag+"Done: %s"%dict_orig[self.HOME_ERASER])
+		return n4d.responses.build_successful_call_response([True,erased])
+	#def home_eraser_test
+
 	def _update_results(self,dict_orig,result_deb,result_epi,result_sh,result_apt,result_update,updated):
 		if not dict_orig:
 			#Create dict if doesn't exists
@@ -1220,6 +1367,15 @@ class LliureXRemoteInstallerClient:
 			if not os.path.exists(self.dir_tmp):
 				os.makedirs(self.dir_tmp)
 			
+			#TEST HOME-ERASER. Va el primero para terminar antes de que entre ningun usuario
+			self._debug("")
+			self._debug("------------------------------------------------------------------")
+			self._debug("[LLXRemoteInstallerClient] (test_system) -----> call HOME_ERASER_test")
+			try:
+				self.home_eraser_test(appDict,dict_orig)
+			except Exception as e:
+				self._debug("[LLXRemoteInstallerClient] (test_system) Error in home_eraser_test: %s"%e)
+			self._debug("[LLXRemoteInstallerClient] (test_system) -----> end HOME_ERASER_test <-----")
 			#TEST Debs
 			self._debug("")
 			self._debug("------------------------------------------------------------------")
