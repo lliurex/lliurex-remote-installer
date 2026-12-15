@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2021-02-08 10:15+0100\n"
+"POT-Creation-Date: 2026-12-15 21:24+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -17,102 +17,153 @@ msgstr ""
 "Content-Type: text/plain; charset=CHARSET\n"
 "Content-Transfer-Encoding: 8bit\n"
 
-#: ../lliurex-remote-installer-gui.install/usr/share/lliurex-remote-installer/lliurex-remote-installer.ui:23
-#: ../lliurex-remote-installer-gui.install/usr/share/lliurex-remote-installer/lliurex-remote-installer.ui:712
+#: ../lliurex-remote-installer-gui.install/usr/share/lliurex-remote-installer/lliurex-remote-installer.ui:103
+#: ../lliurex-remote-installer-gui.install/usr/share/lliurex-remote-installer/lliurex-remote-installer.ui:976
 msgid "Source"
 msgstr ""
 
-#: ../lliurex-remote-installer-gui.install/usr/share/lliurex-remote-installer/lliurex-remote-installer.ui:53
+#: ../lliurex-remote-installer-gui.install/usr/share/lliurex-remote-installer/lliurex-remote-installer.ui:133
 msgid "Packages"
 msgstr ""
 
-#: ../lliurex-remote-installer-gui.install/usr/share/lliurex-remote-installer/lliurex-remote-installer.ui:101
+#: ../lliurex-remote-installer-gui.install/usr/share/lliurex-remote-installer/lliurex-remote-installer.ui:181
 msgid "Add package"
 msgstr ""
 
-#: ../lliurex-remote-installer-gui.install/usr/share/lliurex-remote-installer/lliurex-remote-installer.ui:164
+#: ../lliurex-remote-installer-gui.install/usr/share/lliurex-remote-installer/lliurex-remote-installer.ui:206
+#: ../lliurex-remote-installer-gui.install/usr/share/lliurex-remote-installer/lliurex-remote-installer.ui:296
+#: ../lliurex-remote-installer-gui.install/usr/share/lliurex-remote-installer/lliurex-remote-installer.ui:421
+#: ../lliurex-remote-installer-gui.install/usr/share/lliurex-remote-installer/lliurex-remote-installer.ui:613
+#: ../lliurex-remote-installer-gui.install/usr/share/lliurex-remote-installer/lliurex-remote-installer.ui:1514
+#: ../lliurex-remote-installer-gui.install/usr/share/lliurex-remote-installer/lliurex-remote-installer.ui:1825
+msgid "_Apply"
+msgstr ""
+
+#: ../lliurex-remote-installer-gui.install/usr/share/lliurex-remote-installer/lliurex-remote-installer.ui:246
 msgid "DEB List to install"
 msgstr ""
 
-#: ../lliurex-remote-installer-gui.install/usr/share/lliurex-remote-installer/lliurex-remote-installer.ui:285
+#: ../lliurex-remote-installer-gui.install/usr/share/lliurex-remote-installer/lliurex-remote-installer.ui:328
+#: ../lliurex-remote-installer-gui.install/usr/share/lliurex-remote-installer/lliurex-remote-installer.ui:452
+#: ../lliurex-remote-installer-gui.install/usr/share/lliurex-remote-installer/lliurex-remote-installer.ui:1856
+msgid "_Add"
+msgstr ""
+
+#: ../lliurex-remote-installer-gui.install/usr/share/lliurex-remote-installer/lliurex-remote-installer.ui:371
 msgid "Executables List to install"
 msgstr ""
 
-#: ../lliurex-remote-installer-gui.install/usr/share/lliurex-remote-installer/lliurex-remote-installer.ui:416
+#: ../lliurex-remote-installer-gui.install/usr/share/lliurex-remote-installer/lliurex-remote-installer.ui:523
+msgid "Select the homes to erase"
+msgstr ""
+
+#: ../lliurex-remote-installer-gui.install/usr/share/lliurex-remote-installer/lliurex-remote-installer.ui:552
+msgid "Students"
+msgstr ""
+
+#: ../lliurex-remote-installer-gui.install/usr/share/lliurex-remote-installer/lliurex-remote-installer.ui:567
+msgid "Teachers"
+msgstr ""
+
+#: ../lliurex-remote-installer-gui.install/usr/share/lliurex-remote-installer/lliurex-remote-installer.ui:582
+msgid "Admins"
+msgstr ""
+
+#: ../lliurex-remote-installer-gui.install/usr/share/lliurex-remote-installer/lliurex-remote-installer.ui:668
 msgid "Username"
 msgstr ""
 
-#: ../lliurex-remote-installer-gui.install/usr/share/lliurex-remote-installer/lliurex-remote-installer.ui:435
+#: ../lliurex-remote-installer-gui.install/usr/share/lliurex-remote-installer/lliurex-remote-installer.ui:687
 msgid "Password"
 msgstr ""
 
-#: ../lliurex-remote-installer-gui.install/usr/share/lliurex-remote-installer/lliurex-remote-installer.ui:452
+#: ../lliurex-remote-installer-gui.install/usr/share/lliurex-remote-installer/lliurex-remote-installer.ui:704
 msgid "Server IP    (Default value : server)"
 msgstr ""
 
-#: ../lliurex-remote-installer-gui.install/usr/share/lliurex-remote-installer/lliurex-remote-installer.ui:461
+#: ../lliurex-remote-installer-gui.install/usr/share/lliurex-remote-installer/lliurex-remote-installer.ui:713
 msgid "Login"
 msgstr ""
 
-#: ../lliurex-remote-installer-gui.install/usr/share/lliurex-remote-installer/lliurex-remote-installer.ui:579
+#: ../lliurex-remote-installer-gui.install/usr/share/lliurex-remote-installer/lliurex-remote-installer.ui:831
 msgid "APT"
 msgstr ""
 
-#: ../lliurex-remote-installer-gui.install/usr/share/lliurex-remote-installer/lliurex-remote-installer.ui:592
+#: ../lliurex-remote-installer-gui.install/usr/share/lliurex-remote-installer/lliurex-remote-installer.ui:844
 msgid "DEBS"
 msgstr ""
 
-#: ../lliurex-remote-installer-gui.install/usr/share/lliurex-remote-installer/lliurex-remote-installer.ui:605
+#: ../lliurex-remote-installer-gui.install/usr/share/lliurex-remote-installer/lliurex-remote-installer.ui:857
 msgid "EXECUTABLES"
 msgstr ""
 
-#: ../lliurex-remote-installer-gui.install/usr/share/lliurex-remote-installer/lliurex-remote-installer.ui:618
+#: ../lliurex-remote-installer-gui.install/usr/share/lliurex-remote-installer/lliurex-remote-installer.ui:870
 msgid "ZMD"
 msgstr ""
 
-#: ../lliurex-remote-installer-gui.install/usr/share/lliurex-remote-installer/lliurex-remote-installer.ui:631
+#: ../lliurex-remote-installer-gui.install/usr/share/lliurex-remote-installer/lliurex-remote-installer.ui:883
 msgid "UPDATE"
 msgstr ""
 
-#: ../lliurex-remote-installer-gui.install/usr/share/lliurex-remote-installer/lliurex-remote-installer.ui:700
+#: ../lliurex-remote-installer-gui.install/usr/share/lliurex-remote-installer/lliurex-remote-installer.ui:896
+msgid "HOME-ERASER"
+msgstr ""
+
+#: ../lliurex-remote-installer-gui.install/usr/share/lliurex-remote-installer/lliurex-remote-installer.ui:964
 msgid "Name"
 msgstr ""
 
-#: ../lliurex-remote-installer-gui.install/usr/share/lliurex-remote-installer/lliurex-remote-installer.ui:832
+#: ../lliurex-remote-installer-gui.install/usr/share/lliurex-remote-installer/lliurex-remote-installer.ui:1019
+#: ../lliurex-remote-installer-gui.install/usr/share/lliurex-remote-installer/lliurex-remote-installer.ui:1158
+#: ../lliurex-remote-installer-gui.install/usr/share/lliurex-remote-installer/lliurex-remote-installer.ui:1231
+msgid "_OK"
+msgstr ""
+
+#: ../lliurex-remote-installer-gui.install/usr/share/lliurex-remote-installer/lliurex-remote-installer.ui:1036
+#: ../lliurex-remote-installer-gui.install/usr/share/lliurex-remote-installer/lliurex-remote-installer.ui:1175
+#: ../lliurex-remote-installer-gui.install/usr/share/lliurex-remote-installer/lliurex-remote-installer.ui:1248
+msgid "_Cancel"
+msgstr ""
+
+#: ../lliurex-remote-installer-gui.install/usr/share/lliurex-remote-installer/lliurex-remote-installer.ui:1100
 msgid "Package name:"
 msgstr ""
 
-#: ../lliurex-remote-installer-gui.install/usr/share/lliurex-remote-installer/lliurex-remote-installer.ui:862
+#: ../lliurex-remote-installer-gui.install/usr/share/lliurex-remote-installer/lliurex-remote-installer.ui:1130
 msgid "<i>You can input several packages separated by commas.</i>"
 msgstr ""
 
-#: ../lliurex-remote-installer-gui.install/usr/share/lliurex-remote-installer/lliurex-remote-installer.ui:1017
+#: ../lliurex-remote-installer-gui.install/usr/share/lliurex-remote-installer/lliurex-remote-installer.ui:1293
 msgid "Available Zero Packages:"
 msgstr ""
 
-#: ../lliurex-remote-installer-gui.install/usr/share/lliurex-remote-installer/lliurex-remote-installer.ui:1270
+#: ../lliurex-remote-installer-gui.install/usr/share/lliurex-remote-installer/lliurex-remote-installer.ui:1548
 msgid "Current sheduled update:"
 msgstr ""
 
-#: ../lliurex-remote-installer-gui.install/usr/share/lliurex-remote-installer/lliurex-remote-installer.ui:1325
+#: ../lliurex-remote-installer-gui.install/usr/share/lliurex-remote-installer/lliurex-remote-installer.ui:1599
 msgid "Schedule new update on boot:"
 msgstr ""
 
-#: ../lliurex-remote-installer-gui.install/usr/share/lliurex-remote-installer/lliurex-remote-installer.ui:1338
+#: ../lliurex-remote-installer-gui.install/usr/share/lliurex-remote-installer/lliurex-remote-installer.ui:1612
 msgid "Each sheduled update will only be executed once per client."
 msgstr ""
 
-#: ../lliurex-remote-installer-gui.install/usr/share/lliurex-remote-installer/lliurex-remote-installer.ui:1357
-#: ../lliurex-remote-installer-gui.install/usr/share/lliurex-remote-installer/lliurex-remote-installer.ui:1373
+#: ../lliurex-remote-installer-gui.install/usr/share/lliurex-remote-installer/lliurex-remote-installer.ui:1631
+#: ../lliurex-remote-installer-gui.install/usr/share/lliurex-remote-installer/lliurex-remote-installer.ui:1645
 msgid "radiobutton"
 msgstr ""
 
-#: ../lliurex-remote-installer-gui.install/usr/share/lliurex-remote-installer/lliurex-remote-installer.ui:1390
-#: ../lliurex-remote-installer-gui.install/usr/share/lliurex-remote-installer/lliurex-remote-installer.ui:1401
+#: ../lliurex-remote-installer-gui.install/usr/share/lliurex-remote-installer/lliurex-remote-installer.ui:1661
+#: ../lliurex-remote-installer-gui.install/usr/share/lliurex-remote-installer/lliurex-remote-installer.ui:1672
 msgid "label"
 msgstr ""
 
-#: ../lliurex-remote-installer-gui.install/usr/share/lliurex-remote-installer/lliurex-remote-installer.ui:1504
+#: ../lliurex-remote-installer-gui.install/usr/share/lliurex-remote-installer/lliurex-remote-installer.ui:1733
+msgid "_Refresh"
+msgstr ""
+
+#: ../lliurex-remote-installer-gui.install/usr/share/lliurex-remote-installer/lliurex-remote-installer.ui:1775
 msgid "ZERO packages list to install"
 msgstr ""
 
@@ -139,81 +190,94 @@ msgid ""
 msgstr ""
 
 #: ../lliurex-remote-installer-gui.install/usr/share/lliurex-remote-installer/AptBox.py:547
-#: ../lliurex-remote-installer-gui.install/usr/share/lliurex-remote-installer/DebBox.py:420
-#: ../lliurex-remote-installer-gui.install/usr/share/lliurex-remote-installer/DebBox.py:434
-#: ../lliurex-remote-installer-gui.install/usr/share/lliurex-remote-installer/DebBox.py:448
-#: ../lliurex-remote-installer-gui.install/usr/share/lliurex-remote-installer/ExecBox.py:445
-#: ../lliurex-remote-installer-gui.install/usr/share/lliurex-remote-installer/ExecBox.py:459
-#: ../lliurex-remote-installer-gui.install/usr/share/lliurex-remote-installer/ExecBox.py:473
-#: ../lliurex-remote-installer-gui.install/usr/share/lliurex-remote-installer/ZeroBox.py:617
+#: ../lliurex-remote-installer-gui.install/usr/share/lliurex-remote-installer/DebBox.py:489
+#: ../lliurex-remote-installer-gui.install/usr/share/lliurex-remote-installer/DebBox.py:503
+#: ../lliurex-remote-installer-gui.install/usr/share/lliurex-remote-installer/DebBox.py:517
+#: ../lliurex-remote-installer-gui.install/usr/share/lliurex-remote-installer/ExecBox.py:523
+#: ../lliurex-remote-installer-gui.install/usr/share/lliurex-remote-installer/ExecBox.py:537
+#: ../lliurex-remote-installer-gui.install/usr/share/lliurex-remote-installer/ExecBox.py:551
+#: ../lliurex-remote-installer-gui.install/usr/share/lliurex-remote-installer/ZeroBox.py:646
 msgid "Delete package"
 msgstr ""
 
 #: ../lliurex-remote-installer-gui.install/usr/share/lliurex-remote-installer/AptBox.py:547
-#: ../lliurex-remote-installer-gui.install/usr/share/lliurex-remote-installer/DebBox.py:420
-#: ../lliurex-remote-installer-gui.install/usr/share/lliurex-remote-installer/ExecBox.py:445
-#: ../lliurex-remote-installer-gui.install/usr/share/lliurex-remote-installer/ZeroBox.py:617
+#: ../lliurex-remote-installer-gui.install/usr/share/lliurex-remote-installer/DebBox.py:489
+#: ../lliurex-remote-installer-gui.install/usr/share/lliurex-remote-installer/ExecBox.py:523
+#: ../lliurex-remote-installer-gui.install/usr/share/lliurex-remote-installer/ZeroBox.py:646
 #, python-format
 msgid "Do you want to delete '%s'?"
 msgstr ""
 
 #: ../lliurex-remote-installer-gui.install/usr/share/lliurex-remote-installer/AptBox.py:562
-#: ../lliurex-remote-installer-gui.install/usr/share/lliurex-remote-installer/DebBox.py:489
-#: ../lliurex-remote-installer-gui.install/usr/share/lliurex-remote-installer/ExecBox.py:514
-#: ../lliurex-remote-installer-gui.install/usr/share/lliurex-remote-installer/LliurexRemoteInstaller.py:322
-#: ../lliurex-remote-installer-gui.install/usr/share/lliurex-remote-installer/ZeroBox.py:160
+#: ../lliurex-remote-installer-gui.install/usr/share/lliurex-remote-installer/DebBox.py:558
+#: ../lliurex-remote-installer-gui.install/usr/share/lliurex-remote-installer/ExecBox.py:592
+#: ../lliurex-remote-installer-gui.install/usr/share/lliurex-remote-installer/HomeEraserBox.py:224
+#: ../lliurex-remote-installer-gui.install/usr/share/lliurex-remote-installer/LliurexRemoteInstaller.py:335
+#: ../lliurex-remote-installer-gui.install/usr/share/lliurex-remote-installer/ZeroBox.py:162
 msgid "Changes detected"
 msgstr ""
 
 #: ../lliurex-remote-installer-gui.install/usr/share/lliurex-remote-installer/AptBox.py:562
-#: ../lliurex-remote-installer-gui.install/usr/share/lliurex-remote-installer/DebBox.py:489
-#: ../lliurex-remote-installer-gui.install/usr/share/lliurex-remote-installer/ExecBox.py:514
-#: ../lliurex-remote-installer-gui.install/usr/share/lliurex-remote-installer/LliurexRemoteInstaller.py:322
-#: ../lliurex-remote-installer-gui.install/usr/share/lliurex-remote-installer/ZeroBox.py:160
+#: ../lliurex-remote-installer-gui.install/usr/share/lliurex-remote-installer/DebBox.py:558
+#: ../lliurex-remote-installer-gui.install/usr/share/lliurex-remote-installer/ExecBox.py:592
+#: ../lliurex-remote-installer-gui.install/usr/share/lliurex-remote-installer/HomeEraserBox.py:224
+#: ../lliurex-remote-installer-gui.install/usr/share/lliurex-remote-installer/LliurexRemoteInstaller.py:335
+#: ../lliurex-remote-installer-gui.install/usr/share/lliurex-remote-installer/ZeroBox.py:162
 msgid "There are unsaved changes. Do you want to discard them?"
 msgstr ""
 
-#: ../lliurex-remote-installer-gui.install/usr/share/lliurex-remote-installer/DebBox.py:140
+#: ../lliurex-remote-installer-gui.install/usr/share/lliurex-remote-installer/DebBox.py:146
 #: ../lliurex-remote-installer-gui.install/usr/share/lliurex-remote-installer/Dialog.py:101
-#: ../lliurex-remote-installer-gui.install/usr/share/lliurex-remote-installer/ExecBox.py:139
+#: ../lliurex-remote-installer-gui.install/usr/share/lliurex-remote-installer/ExecBox.py:165
 msgid "Please choose a file"
 msgstr ""
 
-#: ../lliurex-remote-installer-gui.install/usr/share/lliurex-remote-installer/DebBox.py:256
-#: ../lliurex-remote-installer-gui.install/usr/share/lliurex-remote-installer/ExecBox.py:267
+#: ../lliurex-remote-installer-gui.install/usr/share/lliurex-remote-installer/DebBox.py:263
+#: ../lliurex-remote-installer-gui.install/usr/share/lliurex-remote-installer/ExecBox.py:297
 msgid "Deleting files......."
 msgstr ""
 
-#: ../lliurex-remote-installer-gui.install/usr/share/lliurex-remote-installer/DebBox.py:273
-#: ../lliurex-remote-installer-gui.install/usr/share/lliurex-remote-installer/ExecBox.py:286
+#: ../lliurex-remote-installer-gui.install/usr/share/lliurex-remote-installer/DebBox.py:295
+#: ../lliurex-remote-installer-gui.install/usr/share/lliurex-remote-installer/ExecBox.py:331
 #, python-format
 msgid "The file %s cannot be deleted"
 msgstr ""
 
-#: ../lliurex-remote-installer-gui.install/usr/share/lliurex-remote-installer/DebBox.py:313
-#: ../lliurex-remote-installer-gui.install/usr/share/lliurex-remote-installer/DebBox.py:317
-#: ../lliurex-remote-installer-gui.install/usr/share/lliurex-remote-installer/ExecBox.py:324
-#: ../lliurex-remote-installer-gui.install/usr/share/lliurex-remote-installer/ExecBox.py:328
+#: ../lliurex-remote-installer-gui.install/usr/share/lliurex-remote-installer/DebBox.py:339
+#: ../lliurex-remote-installer-gui.install/usr/share/lliurex-remote-installer/DebBox.py:343
+#: ../lliurex-remote-installer-gui.install/usr/share/lliurex-remote-installer/ExecBox.py:373
+#: ../lliurex-remote-installer-gui.install/usr/share/lliurex-remote-installer/ExecBox.py:377
 msgid "Applying changes......."
 msgstr ""
 
-#: ../lliurex-remote-installer-gui.install/usr/share/lliurex-remote-installer/DebBox.py:315
-#: ../lliurex-remote-installer-gui.install/usr/share/lliurex-remote-installer/ExecBox.py:326
+#: ../lliurex-remote-installer-gui.install/usr/share/lliurex-remote-installer/DebBox.py:341
+#: ../lliurex-remote-installer-gui.install/usr/share/lliurex-remote-installer/ExecBox.py:375
 msgid "Updating files and applying changes......."
 msgstr ""
 
-#: ../lliurex-remote-installer-gui.install/usr/share/lliurex-remote-installer/DebBox.py:407
+#: ../lliurex-remote-installer-gui.install/usr/share/lliurex-remote-installer/DebBox.py:463
 msgid "Error in Extension"
 msgstr ""
 
-#: ../lliurex-remote-installer-gui.install/usr/share/lliurex-remote-installer/DebBox.py:407
+#: ../lliurex-remote-installer-gui.install/usr/share/lliurex-remote-installer/DebBox.py:463
 #, python-format
 msgid ""
 "This %s package has not the extension required.\n"
 "Please only DEB packages in this list."
 msgstr ""
 
-#: ../lliurex-remote-installer-gui.install/usr/share/lliurex-remote-installer/DebBox.py:434
+#: ../lliurex-remote-installer-gui.install/usr/share/lliurex-remote-installer/DebBox.py:476
+msgid "Error in publishing"
+msgstr ""
+
+#: ../lliurex-remote-installer-gui.install/usr/share/lliurex-remote-installer/DebBox.py:476
+#, python-format
+msgid ""
+"This %s package can't be uploaded to server.\n"
+"Please review the parameters or inform to LliureX Team."
+msgstr ""
+
+#: ../lliurex-remote-installer-gui.install/usr/share/lliurex-remote-installer/DebBox.py:503
 #, python-format
 msgid ""
 "IMPORTANT\n"
@@ -221,28 +285,28 @@ msgid ""
 "'%s'"
 msgstr ""
 
-#: ../lliurex-remote-installer-gui.install/usr/share/lliurex-remote-installer/DebBox.py:459
-#: ../lliurex-remote-installer-gui.install/usr/share/lliurex-remote-installer/DebBox.py:473
+#: ../lliurex-remote-installer-gui.install/usr/share/lliurex-remote-installer/DebBox.py:528
+#: ../lliurex-remote-installer-gui.install/usr/share/lliurex-remote-installer/DebBox.py:542
 msgid "DEB not in Server"
 msgstr ""
 
-#: ../lliurex-remote-installer-gui.install/usr/share/lliurex-remote-installer/DebBox.py:459
+#: ../lliurex-remote-installer-gui.install/usr/share/lliurex-remote-installer/DebBox.py:528
 #, python-format
 msgid "Do you want to send to the server this DEB '%s' ?"
 msgstr ""
 
-#: ../lliurex-remote-installer-gui.install/usr/share/lliurex-remote-installer/DebBox.py:473
+#: ../lliurex-remote-installer-gui.install/usr/share/lliurex-remote-installer/DebBox.py:542
 #, python-format
 msgid ""
 "Do you want to send to the server this DEB list?\n"
 "%s\n"
 msgstr ""
 
-#: ../lliurex-remote-installer-gui.install/usr/share/lliurex-remote-installer/DebBox.py:509
+#: ../lliurex-remote-installer-gui.install/usr/share/lliurex-remote-installer/DebBox.py:578
 msgid "Delete deb list"
 msgstr ""
 
-#: ../lliurex-remote-installer-gui.install/usr/share/lliurex-remote-installer/DebBox.py:509
+#: ../lliurex-remote-installer-gui.install/usr/share/lliurex-remote-installer/DebBox.py:578
 #, python-format
 msgid ""
 "This DEB list is unavaiable from your server:\n"
@@ -251,14 +315,15 @@ msgid ""
 msgstr ""
 
 #: ../lliurex-remote-installer-gui.install/usr/share/lliurex-remote-installer/Dialog.py:72
+#: ../lliurex-remote-installer-gui.install/usr/share/lliurex-remote-installer/HomeEraserBox.py:173
 msgid "Applying changes..."
 msgstr ""
 
-#: ../lliurex-remote-installer-gui.install/usr/share/lliurex-remote-installer/ExecBox.py:431
+#: ../lliurex-remote-installer-gui.install/usr/share/lliurex-remote-installer/ExecBox.py:509
 msgid "Sending Package Error"
 msgstr ""
 
-#: ../lliurex-remote-installer-gui.install/usr/share/lliurex-remote-installer/ExecBox.py:431
+#: ../lliurex-remote-installer-gui.install/usr/share/lliurex-remote-installer/ExecBox.py:509
 #, python-format
 msgid ""
 "This list %s cannot be sended to server\n"
@@ -267,7 +332,7 @@ msgid ""
 "/var/www/llx-remote"
 msgstr ""
 
-#: ../lliurex-remote-installer-gui.install/usr/share/lliurex-remote-installer/ExecBox.py:459
+#: ../lliurex-remote-installer-gui.install/usr/share/lliurex-remote-installer/ExecBox.py:537
 #, python-format
 msgid ""
 "IMPORTANT\n"
@@ -275,28 +340,28 @@ msgid ""
 "'%s'"
 msgstr ""
 
-#: ../lliurex-remote-installer-gui.install/usr/share/lliurex-remote-installer/ExecBox.py:484
-#: ../lliurex-remote-installer-gui.install/usr/share/lliurex-remote-installer/ExecBox.py:498
+#: ../lliurex-remote-installer-gui.install/usr/share/lliurex-remote-installer/ExecBox.py:562
+#: ../lliurex-remote-installer-gui.install/usr/share/lliurex-remote-installer/ExecBox.py:576
 msgid "Executable not in Server"
 msgstr ""
 
-#: ../lliurex-remote-installer-gui.install/usr/share/lliurex-remote-installer/ExecBox.py:484
+#: ../lliurex-remote-installer-gui.install/usr/share/lliurex-remote-installer/ExecBox.py:562
 #, python-format
 msgid "Do you want to send to the server this Executable '%s' ?"
 msgstr ""
 
-#: ../lliurex-remote-installer-gui.install/usr/share/lliurex-remote-installer/ExecBox.py:498
+#: ../lliurex-remote-installer-gui.install/usr/share/lliurex-remote-installer/ExecBox.py:576
 #, python-format
 msgid ""
 "Do you want to send to the server this Executable list?\n"
 "%s\n"
 msgstr ""
 
-#: ../lliurex-remote-installer-gui.install/usr/share/lliurex-remote-installer/ExecBox.py:537
+#: ../lliurex-remote-installer-gui.install/usr/share/lliurex-remote-installer/ExecBox.py:615
 msgid "Delete Executable list"
 msgstr ""
 
-#: ../lliurex-remote-installer-gui.install/usr/share/lliurex-remote-installer/ExecBox.py:537
+#: ../lliurex-remote-installer-gui.install/usr/share/lliurex-remote-installer/ExecBox.py:615
 #, python-format
 msgid ""
 "This Executable list is unavaiable from your server:\n"
@@ -304,11 +369,38 @@ msgid ""
 "Do you want delete it?"
 msgstr ""
 
-#: ../lliurex-remote-installer-gui.install/usr/share/lliurex-remote-installer/LliurexRemoteInstaller.py:309
+#: ../lliurex-remote-installer-gui.install/usr/share/lliurex-remote-installer/HomeEraserBox.py:104
+#, python-format
+msgid "Home erase scheduled on: %s"
+msgstr ""
+
+#: ../lliurex-remote-installer-gui.install/usr/share/lliurex-remote-installer/HomeEraserBox.py:198
+msgid "The changes could not be saved on the server."
+msgstr ""
+
+#: ../lliurex-remote-installer-gui.install/usr/share/lliurex-remote-installer/HomeEraserBox.py:213
+#, python-format
+msgid ""
+"You are going to schedule the erase of the homes of:\n"
+"\n"
+"%s\n"
+"\n"
+"Do you want to continue?"
+msgstr ""
+
+#: ../lliurex-remote-installer-gui.install/usr/share/lliurex-remote-installer/LliurexRemoteInstaller.py:215
+msgid "Validating user..."
+msgstr ""
+
+#: ../lliurex-remote-installer-gui.install/usr/share/lliurex-remote-installer/LliurexRemoteInstaller.py:252
+msgid "Invalid user, please only net admin users."
+msgstr ""
+
+#: ../lliurex-remote-installer-gui.install/usr/share/lliurex-remote-installer/LliurexRemoteInstaller.py:322
 msgid "LliureX Remote Installer Summary"
 msgstr ""
 
-#: ../lliurex-remote-installer-gui.install/usr/share/lliurex-remote-installer/LliurexRemoteInstaller.py:309
+#: ../lliurex-remote-installer-gui.install/usr/share/lliurex-remote-installer/LliurexRemoteInstaller.py:322
 #, python-format
 msgid ""
 "You published this list to install:\n"
@@ -332,43 +424,47 @@ msgstr ""
 msgid "Repositories Testing"
 msgstr ""
 
-#: ../lliurex-remote-installer-gui.install/usr/share/lliurex-remote-installer/ZeroBox.py:209
+#: ../lliurex-remote-installer-gui.install/usr/share/lliurex-remote-installer/ZeroBox.py:211
 msgid "Generating list ZMDs availables..."
 msgstr ""
 
-#: ../lliurex-remote-installer-gui.install/usr/share/lliurex-remote-installer/ZeroBox.py:523
+#: ../lliurex-remote-installer-gui.install/usr/share/lliurex-remote-installer/ZeroBox.py:552
 msgid ""
 "LlX Remote is adding zero-packages.\n"
 "Updating variable,please wait..."
 msgstr ""
 
-#: ../lliurex-remote-installer-gui.install/usr/share/lliurex-remote-installer/ZeroBox.py:588
+#: ../lliurex-remote-installer-gui.install/usr/share/lliurex-remote-installer/ZeroBox.py:617
 #, python-format
 msgid ""
 "This package list can't be published '%s'\n"
 "Can I delete it?"
 msgstr ""
 
-#: ../lliurex-remote-installer-gui.install/usr/share/lliurex-remote-installer/ZeroBox.py:633
+#: ../lliurex-remote-installer-gui.install/usr/share/lliurex-remote-installer/ZeroBox.py:662
 msgid "Delete package list"
 msgstr ""
 
-#: ../lliurex-remote-installer-indicator.install/usr/bin/lliurex-remote-installer-indicator:190
+#: ../lliurex-remote-installer-indicator.install/usr/bin/lliurex-remote-installer-indicator:229
 msgid "LliureX Remote Installer is running: "
 msgstr ""
 
-#: ../lliurex-remote-installer-indicator.install/usr/bin/lliurex-remote-installer-indicator:193
+#: ../lliurex-remote-installer-indicator.install/usr/bin/lliurex-remote-installer-indicator:233
 msgid "EXECUTABLE Mode"
 msgstr ""
 
-#: ../lliurex-remote-installer-indicator.install/usr/bin/lliurex-remote-installer-indicator:202
+#: ../lliurex-remote-installer-indicator.install/usr/bin/lliurex-remote-installer-indicator:244
+msgid "EPI Mode"
+msgstr ""
+
+#: ../lliurex-remote-installer-indicator.install/usr/bin/lliurex-remote-installer-indicator:255
 msgid "DEB Mode"
 msgstr ""
 
-#: ../lliurex-remote-installer-indicator.install/usr/bin/lliurex-remote-installer-indicator:211
+#: ../lliurex-remote-installer-indicator.install/usr/bin/lliurex-remote-installer-indicator:266
 msgid "APT Mode"
 msgstr ""
 
-#: ../lliurex-remote-installer-indicator.install/usr/bin/lliurex-remote-installer-indicator:232
+#: ../lliurex-remote-installer-indicator.install/usr/bin/lliurex-remote-installer-indicator:293
 msgid "LliureX Remote Installer has finished"
 msgstr ""

@@ -402,3 +402,39 @@ msgstr "Mode APT"
 #: ../lliurex-remote-installer-indicator.install/usr/bin/lliurex-remote-installer-indicator:232
 msgid "LliureX Remote Installer has finished"
 msgstr "El LliureX Remote Installer ha finalitzat."
+
+msgid "_Apply"
+msgstr "_Aplica"
+
+msgid "_Add"
+msgstr "_Afig"
+
+msgid "_OK"
+msgstr "_D'acord"
+
+msgid "_Cancel"
+msgstr "_Cancel·la"
+
+msgid "_Refresh"
+msgstr "_Actualitza"
+
+msgid "Students"
+msgstr "Alumnes"
+
+msgid "Teachers"
+msgstr "Professors"
+
+msgid "Admins"
+msgstr "Administradors"
+
+msgid "Select the homes to erase"
+msgstr "Selecciona els homes que vols esborrar"
+
+msgid "Home erase scheduled on: %s"
+msgstr "Esborrat de homes programat el: %s"
+
+msgid "The changes could not be saved on the server."
+msgstr "No s'han pogut guardar els canvis en el servidor."
+
+msgid "You are going to schedule the erase of the homes of:\n\n%s\n\nDo you want to continue?"
+msgstr "Vas a programar l'esborrat dels homes de:\n\n%s\n\nVols continuar?"
