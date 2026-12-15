@@ -2,7 +2,7 @@ lliurex-remote-installer (0.5.25.12) noble; urgency=medium
 
   * Adding Home-Eraser to GUI Remote Installer
   * Adding N4D functions to server
-  * Adding N4D Functions to client 
+  * Adding N4D Functions to client, delete UID alu 20000–49999, teachers 5000–9999 y admins 1042–4999 
 
  -- Daniel Duran <daduve@gmail.com>  Tue, 15 Dec 2026 21:08:21 +0100
 
