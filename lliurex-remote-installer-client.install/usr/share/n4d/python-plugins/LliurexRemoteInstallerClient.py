@@ -1,7 +1,6 @@
 import subprocess
 import os
 import grp
-import json
 import pwd
 import shutil
 
@@ -75,6 +74,7 @@ class LliureXRemoteInstallerClient:
 	dir_tmp="/tmp/.LLXRemoteInstallerClient"
 	N4D_VAR="LLX_REMOTE_INSTALLER"
 	N4D_INSTALLED="LLX_REMOTE_INSTALLER_INSTALLED"
+	N4D_VARIABLE_NOT_FOUND=-5
 	logFile="/var/log/remoteInstaller.log"
 	NATFREE_STARTUP=True
 	
@@ -96,7 +96,6 @@ class LliureXRemoteInstallerClient:
 	#HOME-ERASER values
 	HOME_DIR="/home"
 	HOME_ERASER_DATE="%d-%m-%Y %H:%M"
-	N4D_VARIABLES_DIR="/var/lib/n4d/variables"
 	#Rangos de UID de LliureX (los mismos que usa el paquete home-eraser)
 	HOME_ERASER_UIDS={'students':(20000,50000),'teachers':(5000,10000),'admins':(1042,5000)}
 	#Por debajo de este UID estan root, el sistema y los usuarios locales: nunca se borran
@@ -173,6 +172,30 @@ class LliureXRemoteInstallerClient:
 	
 	
 	
+	def _local_n4d(self):
+		#Servidor N4D del sistema. No se usa self.core para las variables porque, cuando el plugin
+		#se carga desde un script (arranque), es otro nucleo distinto y el servidor no ve los cambios.
+		context=ssl._create_unverified_context()
+		return n4dclient.ServerProxy('https://localhost:9779',context=context,allow_none=True)
+	
+	#def _local_n4d
+	
+	def _get_local_variable(self,namevar):
+		ret=self._local_n4d().get_variable(namevar)
+		if ret['status']==0:
+			return ret['return']
+		if ret.get('error_code')==self.N4D_VARIABLE_NOT_FOUND:
+			return None
+		raise Exception("N4D can't read %s: %s"%(namevar,ret))
+	
+	#def _get_local_variable
+	
+	def _set_local_variable(self,namevar,value):
+		return self._local_n4d().set_variable(self.read_n4dkey(),namevar,value)
+	
+	#def _set_local_variable
+	
+	
 	def create_dict (self,mode=[]):
 		try:
 			#Installed apps dict
@@ -209,14 +232,15 @@ class LliureXRemoteInstallerClient:
 				DICT=client.get_variable(namevar)['return']
 			else:
 				self._debug("[LLXRemoteInstallerClient] (read_var) LOCALHOST reading....")
-				DICT=self.core.get_variable(namevar)['return']
+				DICT=self._get_local_variable(namevar)
 			COMMENT="[LLXRemoteInstallerClient] (read_var) Value of N4D var %s of proxy:%s is %s"%(namevar,proxy,DICT)
 			self._debug(COMMENT)
 			return_n4d= [True,str(COMMENT),DICT]
 			return n4d.responses.build_successful_call_response(return_n4d)
 		except Exception as e:
 			#return [False,str(e)]
-			COMMENT="[LLXRemoteInstallerClient] (read_var) Error: %e"%(e)
+			COMMENT="[LLXRemoteInstallerClient] (read_var) Error: %s"%(e)
+			self._debug(COMMENT)
 			return n4d.responses.build_successful_call_response([False,str(COMMENT)])
 	#def_read_list
 	
@@ -261,7 +285,7 @@ class LliureXRemoteInstallerClient:
 			c=x.ServerProxy(proxy)
 			u=self.read_n4dkey()
 			VALOR=c.get_variable("","VariablesManager",namevar)'''
-			VALOR=self.core.get_variable(namevar)['return']
+			VALOR=self._get_local_variable(namevar)
 			self._debug("[LLXRemoteInstallerClient] (test_var) Value of N4d var "+str(namevar)+" is: "+str(VALOR))
 #			if  VALOR in [None,'','None']:
 			if  not VALOR:
@@ -270,7 +294,7 @@ class LliureXRemoteInstallerClient:
 				#if objects["VariablesManager"].add_variable(namevar,VALOR,"",namevar,[],False,False)[0]:
 				#if c.add_variable(u,"VariablesManager",namevar,VALOR,"",namevar,[],False,False)[0]:
 
-				if self.core.set_variable(namevar,VALOR)['return']:
+				if self._set_local_variable(namevar,VALOR)['status']==0:
 					COMMENT = ("[LLXRemoteInstallerClient] (test_var) Added variable %s to VariablesManager with valor %s" %(namevar,VALOR))
 					self._debug(COMMENT)
 					return_n4d= [True,str(COMMENT)]
@@ -289,7 +313,7 @@ class LliureXRemoteInstallerClient:
 		except Exception as e:
 			self._debug("ERROR test_var" + str(e))
 			#return [False,str(e)]
-			COMMENT="[LLXRemoteInstallerClient] (test_var) Error: %e"%(e)
+			COMMENT="[LLXRemoteInstallerClient] (test_var) Error: %s"%(e)
 			return n4d.responses.build_successful_call_response([False,str(COMMENT)])
 	#def_test_var
 	
@@ -307,7 +331,7 @@ class LliureXRemoteInstallerClient:
 			u=self.read_n4dkey()
 			#objects["VariablesManager"].set_variable(namevar,data)
 			c.set_variable(u,"VariablesManager",namevar,data)'''
-			self.core.set_variable(namevar,data)
+			self._set_local_variable(namevar,None)
 			COMMENT=("[LLXRemoteInstallerClient] (reset_var) %s has been updated" %namevar)
 			self._debug(COMMENT)
 			return_n4d=[True,str(COMMENT)]
@@ -315,7 +339,8 @@ class LliureXRemoteInstallerClient:
 				
 		except Exception as e:
 			#return [False,str(e)]
-			COMMENT="[LLXRemoteInstallerClient] (reset_var) Error: %e"%(e)
+			COMMENT="[LLXRemoteInstallerClient] (reset_var) Error: %s"%(e)
+			self._debug(COMMENT)
 			return n4d.responses.build_successful_call_response([False,str(COMMENT)])
 		
 	#def_reset_var
@@ -334,14 +359,14 @@ class LliureXRemoteInstallerClient:
 				u=self.read_n4dkey()
 				#objects["VariablesManager"].set_variable(namevar,dict)
 				c.set_variable(u,"VariablesManager",namevar,dict)'''
-				result=self.core.set_variable(namevar,dict_var)
+				result=self._set_local_variable(namevar,dict_var)
 				if result['status']==0:
 					result=result['return']
 					self._debug("[LLXRemoteInstallerClient] (update_var_dict) core.set_variable: %s"%result)
 					COMMENT="[LLXRemoteInstallerClient] (update_var_dict) %s has been updated with this list of APP %s" %(namevar,dict_var)
 					self._debug(COMMENT)
 					return_n4d=[True,str(COMMENT)]
-					testing_operation=self.core.get_variable(namevar,localhost)
+					testing_operation=self._get_local_variable(namevar)
 					self._debug("[LLXRemoteInstallerClient] (update_var_dict) testing_operation: %s"%testing_operation)
 				else:
 					COMMENT="[LLXRemoteInstallerClient] (update_var_dict) Has errors: %s"%result
@@ -357,7 +382,8 @@ class LliureXRemoteInstallerClient:
 				return n4d.responses.build_successful_call_response(return_n4d)
 		except Exception as e:
 			#return [False,str(e)]
-			COMMENT="[LLXRemoteInstallerClient] (update_var_dict) Error: %e"%(e)
+			COMMENT="[LLXRemoteInstallerClient] (update_var_dict) Error: %s"%(e)
+			self._debug(COMMENT)
 			return n4d.responses.build_successful_call_response([False,str(COMMENT)])
 		
 	#def_add_list
@@ -1129,23 +1155,6 @@ class LliureXRemoteInstallerClient:
 			return None
 	#def _home_eraser_date
 
-	def _home_eraser_last_action(self,dict_orig):
-		#Fecha del ultimo borrado hecho en este cliente, o None si no hay ninguno.
-		#Se mira tambien el fichero de la variable: el servicio de arranque la escribe desde
-		#otro proceso y el demonio n4d puede tener en memoria un valor anterior.
-		last_date=self._home_eraser_date(dict_orig.get(self.HOME_ERASER))
-		try:
-			with open(os.path.join(self.N4D_VARIABLES_DIR,self.N4D_INSTALLED)) as f:
-				stored=json.load(f)[self.N4D_INSTALLED]['value'].get(self.HOME_ERASER)
-			stored_date=self._home_eraser_date(stored)
-			if stored_date and (not last_date or stored_date > last_date):
-				dict_orig[self.HOME_ERASER]=stored
-				last_date=stored_date
-		except Exception as e:
-			self._debug("[LLXRemoteInstallerClient](home_eraser) Variable file not readable: %s"%e)
-		return last_date
-	#def _home_eraser_last_action
-
 	def _home_eraser_groups(self,uid):
 		#Grupos (students, teachers, admins) a los que pertenece el usuario
 		if uid < self.HOME_ERASER_MIN_UID:
@@ -1218,7 +1227,7 @@ class LliureXRemoteInstallerClient:
 			self._debug(tag+"There aren't groups to erase")
 			return n4d.responses.build_successful_call_response([False,[]])
 		
-		last_date=self._home_eraser_last_action(dict_orig)
+		last_date=self._home_eraser_date(dict_orig.get(self.HOME_ERASER))
 		self._debug(tag+"Server request: %s %s - Last action in this client: %s"%(request_date,groups,last_date))
 		if last_date and request_date <= last_date:
 			self._debug(tag+"This request is already done, do nothing")
@@ -1233,6 +1242,12 @@ class LliureXRemoteInstallerClient:
 			if reason:
 				self._debug(tag+"POSTPONED, nothing has been erased. %s: %s"%(path,reason))
 				return n4d.responses.build_successful_call_response([False,[]])
+		
+		#Antes de borrar se comprueba que N4D deja guardar la variable: si no se pudiera apuntar
+		#la accion, el borrado se repetiria en cada arranque.
+		if not self.update_var_dict(self.N4D_INSTALLED,dict_orig,"localhost")['return'][0]:
+			self._debug(tag+"POSTPONED, nothing has been erased. N4D can't save %s"%self.N4D_INSTALLED)
+			return n4d.responses.build_successful_call_response([False,[]])
 		
 		erased=[]
 		for path,uid in homes:
