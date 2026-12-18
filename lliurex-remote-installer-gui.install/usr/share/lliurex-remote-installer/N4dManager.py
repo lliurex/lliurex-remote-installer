@@ -4,6 +4,14 @@ import os
 
 import n4d.client
 import n4d.server.core as n4dcore
+import locale
+
+#n4d.server deja el proceso en C.UTF-8 al importarse. Sin esto GTK no traduce
+#las etiquetas del .ui (gettext de Python si lo hace, por eso los dialogos si salian traducidos)
+try:
+	locale.setlocale(locale.LC_ALL,'')
+except locale.Error:
+	pass
 
 class N4dManager:
 	
