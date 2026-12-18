@@ -423,7 +423,7 @@ msgid "_Refresh"
 msgstr "_Actualizar"
 
 msgid "Students"
-msgstr "Alumnos"
+msgstr "Estudiantes"
 
 msgid "Teachers"
 msgstr "Profesores"
@@ -432,13 +432,16 @@ msgid "Admins"
 msgstr "Administradores"
 
 msgid "Select the homes to erase"
-msgstr "Selecciona los homes que quieres borrar"
+msgstr "Selecciona los grupos de usuarios cuyos /home se van a borrar"
 
 msgid "Home erase scheduled on: %s"
-msgstr "Borrado de homes programado el: %s"
+msgstr "Borrado de /home programado el: %s"
 
 msgid "The changes could not be saved on the server."
 msgstr "No se han podido guardar los cambios en el servidor."
 
 msgid "You are going to schedule the erase of the homes of:\n\n%s\n\nDo you want to continue?"
-msgstr "Vas a programar el borrado de los homes de:\n\n%s\n\n¿Quieres continuar?"
+msgstr "Vas a programar el borrado de los /home de:\n\n%s\n\n¿Quieres continuar?"
+
+msgid "Delete cache in all Desktops"
+msgstr "Borrar la caché de los /home de todos los equipos"

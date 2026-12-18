@@ -419,7 +419,7 @@ msgid "_Refresh"
 msgstr "_Actualitza"
 
 msgid "Students"
-msgstr "Alumnes"
+msgstr "Estudiants"
 
 msgid "Teachers"
 msgstr "Professors"
@@ -428,13 +428,16 @@ msgid "Admins"
 msgstr "Administradors"
 
 msgid "Select the homes to erase"
-msgstr "Selecciona els homes que vols esborrar"
+msgstr "Selecciona els grups d'usuaris dels quals s'esborraran els /home"
 
 msgid "Home erase scheduled on: %s"
-msgstr "Esborrat de homes programat el: %s"
+msgstr "Esborrat de /home programat el: %s"
 
 msgid "The changes could not be saved on the server."
 msgstr "No s'han pogut guardar els canvis en el servidor."
 
 msgid "You are going to schedule the erase of the homes of:\n\n%s\n\nDo you want to continue?"
-msgstr "Vas a programar l'esborrat dels homes de:\n\n%s\n\nVols continuar?"
+msgstr "Programaràs l'esborrat dels /home de:\n\n%s\n\nVols continuar?"
+
+msgid "Delete cache in all Desktops"
+msgstr "Esborra la memòria cau dels /home de tots els equips"
