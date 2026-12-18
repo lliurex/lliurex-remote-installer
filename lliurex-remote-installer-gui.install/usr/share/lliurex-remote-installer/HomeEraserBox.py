@@ -18,7 +18,7 @@ RSRC="./"
 
 class HomeEraserBox(Gtk.Box):
 	
-	#Campo de la variable N4D: 'home-eraser':{'datetime':'15-12-2026 19:51','groups':['students','admins']}
+	#Campo de la variable N4D: 'home-eraser':{'datetime':'15-12-2026 19:51','groups':['students','admins','cache']}
 	#Sin nada programado: 'home-eraser':{'datetime':'0','groups':[]}
 	KEY="home-eraser"
 	NO_DATE="0"
@@ -44,7 +44,9 @@ class HomeEraserBox(Gtk.Box):
 		self.checks={
 			"students":builder.get_object("home_eraser_students_check"),
 			"teachers":builder.get_object("home_eraser_teachers_check"),
-			"admins":builder.get_object("home_eraser_admins_check")
+			"admins":builder.get_object("home_eraser_admins_check"),
+			#No es un grupo: borra las carpetas .cache de todos los homes del cliente
+			"cache":builder.get_object("home_eraser_cache_check")
 		}
 		
 		self.pack_start(self.main_box,True,True,0)

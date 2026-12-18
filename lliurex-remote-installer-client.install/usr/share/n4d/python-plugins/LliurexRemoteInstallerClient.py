@@ -100,6 +100,11 @@ class LliureXRemoteInstallerClient:
 	HOME_ERASER_UIDS={'students':(20000,50000),'teachers':(5000,10000),'admins':(1042,5000)}
 	#Por debajo de este UID estan root, el sistema y los usuarios locales: nunca se borran
 	HOME_ERASER_MIN_UID=1042
+	#Opcion que borra las carpetas .cache de todos los homes del cliente
+	HOME_ERASER_CACHE='cache'
+	CACHE_DIR='.cache'
+	#Por debajo de este UID estan root y el sistema: sus procesos no indican una sesion abierta
+	HOME_ERASER_SESSION_UID=1000
 	
 	#Claves de los repositorios conocidos
 	REPO_KEYS={"archive.ubuntu.com":"/etc/apt/trusted.gpg.d/ubuntu-keyring-2018-archive.gpg","lliurex.gva.es":"/usr/share/keyrings/lliurex-archive-keyring.gpg"}
@@ -1190,21 +1195,54 @@ class LliureXRemoteInstallerClient:
 		return homes
 	#def _home_eraser_list
 
+	def _home_eraser_all_homes(self):
+		#Lista de [ruta,uid] de todas las carpetas de /home
+		homes=[]
+		for name in sorted(os.listdir(self.HOME_DIR)):
+			path=os.path.join(self.HOME_DIR,name)
+			if not os.path.islink(path) and os.path.isdir(path):
+				homes.append([path,os.stat(path).st_uid])
+		return homes
+	#def _home_eraser_all_homes
+
+	def _mount_points(self):
+		#Puntos de montaje del sistema (los espacios y otros caracteres vienen como \040)
+		mounts=set()
+		with open("/proc/self/mountinfo") as f:
+			for line in f:
+				mounts.add(line.split()[4].encode().decode('unicode_escape').encode('latin-1').decode('utf-8','surrogateescape'))
+		return mounts
+	#def _mount_points
+
+	def _home_eraser_cache_list(self,path):
+		#Carpetas .cache que hay dentro del home, a cualquier profundidad.
+		#No entra en enlaces simbolicos ni en carpetas montadas, para no salir del equipo.
+		caches=[]
+		mounts=self._mount_points()
+		for root,dirs,files in os.walk(path,followlinks=False):
+			for name in list(dirs):
+				full=os.path.join(root,name)
+				if os.path.islink(full) or full in mounts or os.path.ismount(full):
+					dirs.remove(name)
+				elif name == self.CACHE_DIR:
+					caches.append(full)
+					dirs.remove(name)
+		return caches
+	#def _home_eraser_cache_list
+
 	def _home_eraser_in_use(self,path,uid):
 		#Motivo por el que no se puede borrar el home ahora, o None.
 		#Con carpetas del servidor montadas dentro, el borrado llegaria hasta el servidor.
 		run_path=os.path.join("/run",os.path.basename(path))
 		bases=(path,os.path.realpath(path),os.path.join(run_path,"home"),os.path.join(run_path,"share"))
-		with open("/proc/self/mountinfo") as f:
-			for line in f:
-				mount=line.split()[4].encode().decode('unicode_escape').encode('latin-1').decode('utf-8','surrogateescape')
-				for base in bases:
-					if mount == base or mount.startswith(base+"/"):
-						return "%s is mounted"%mount
+		for mount in sorted(self._mount_points()):
+			for base in bases:
+				if mount == base or mount.startswith(base+"/"):
+					return "%s is mounted"%mount
 		for pid in os.listdir("/proc"):
 			if pid.isdigit():
 				try:
-					if os.stat(os.path.join("/proc",pid)).st_uid == uid:
+					if uid >= self.HOME_ERASER_SESSION_UID and os.stat(os.path.join("/proc",pid)).st_uid == uid:
 						return "user %s has running processes"%uid
 				except OSError:
 					#El proceso ha terminado
@@ -1222,7 +1260,7 @@ class LliureXRemoteInstallerClient:
 		if not request_date:
 			self._debug(tag+"There isn't any home erase scheduled in server")
 			return n4d.responses.build_successful_call_response([False,[]])
-		groups=[group for group in self.HOME_ERASER_UIDS if group in (request.get('groups') or [])]
+		groups=[group for group in list(self.HOME_ERASER_UIDS)+[self.HOME_ERASER_CACHE] if group in (request.get('groups') or [])]
 		if not groups:
 			self._debug(tag+"There aren't groups to erase")
 			return n4d.responses.build_successful_call_response([False,[]])
@@ -1233,11 +1271,17 @@ class LliureXRemoteInstallerClient:
 			self._debug(tag+"This request is already done, do nothing")
 			return n4d.responses.build_successful_call_response([False,[]])
 		
-		homes=self._home_eraser_list(groups)
+		user_groups=[group for group in groups if group in self.HOME_ERASER_UIDS]
+		homes=self._home_eraser_list(user_groups) if user_groups else []
 		self._debug(tag+"Homes to erase: %s"%homes)
-		#Si algun home esta en uso no se borra ninguno ni se apunta nada: se reintenta en el proximo arranque.
+		#Con la opcion cache se limpian tambien todos los homes que no se borran enteros
+		cache_homes=[]
+		if self.HOME_ERASER_CACHE in groups:
+			cache_homes=[home for home in self._home_eraser_all_homes() if home not in homes]
+			self._debug(tag+"Homes to delete %s: %s"%(self.CACHE_DIR,cache_homes))
+		#Si algun home esta en uso no se borra nada ni se apunta nada: se reintenta en el proximo arranque.
 		#Hacerlo a medias obligaria a repetir el borrado sobre homes que ya se han vuelto a usar.
-		for path,uid in homes:
+		for path,uid in homes+cache_homes:
 			reason=self._home_eraser_in_use(path,uid)
 			if reason:
 				self._debug(tag+"POSTPONED, nothing has been erased. %s: %s"%(path,reason))
@@ -1258,6 +1302,15 @@ class LliureXRemoteInstallerClient:
 			else:
 				erased.append(path)
 				self._debug(tag+"Erased: %s"%path)
+		
+		for path,uid in cache_homes:
+			for cache in self._home_eraser_cache_list(path):
+				shutil.rmtree(cache,onerror=lambda func,name,info: self._debug(tag+"ERROR deleting %s: %s"%(name,info[1])))
+				if os.path.lexists(cache):
+					self._debug(tag+"ERROR: %s hasn't been completely erased"%cache)
+				else:
+					erased.append(cache)
+					self._debug(tag+"Erased: %s"%cache)
 		
 		#Si el reloj del cliente va atrasado se guarda la fecha de la peticion, para no repetirla en cada arranque
 		action_date=max(datetime.datetime.now(),request_date).strftime(self.HOME_ERASER_DATE)
