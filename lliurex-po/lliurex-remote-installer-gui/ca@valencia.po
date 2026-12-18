@@ -440,4 +440,4 @@ msgid "You are going to schedule the erase of the homes of:\n\n%s\n\nDo you want
 msgstr "Programaràs l'esborrat dels /home de:\n\n%s\n\nVols continuar?"
 
 msgid "Delete cache in all Desktops"
-msgstr "Esborra la memòria cau dels /home de tots els equips"
+msgstr "Esborra la memòria cache dels /home de tots els equips"
